@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CRM Dashboard</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      text-align: center;
+    }
+
+    input {
+      padding: 10px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin: 5px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      margin: 10px auto;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>CRM Dashboard</h1>
+
+<h2>Add Lead</h2>
+
+<input type="text" id="name" placeholder="Name"><br>
+<input type="email" id="email" placeholder="Email"><br>
+<input type="text" id="source" placeholder="Source"><br>
+
+<button onclick="addLead()">Add Lead</button>
+
+<h2>Leads</h2>
+<div id="leadList"></div>
+
+<script>
+async function addLead() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const source = document.getElementById("source").value;
+
+  await fetch("http://localhost:5000/api/leads", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name, email, source })
+  });
+
+  getLeads();
+}
+
+async function updateStatus(id, status) {
+  await fetch(`http://localhost:5000/api/leads/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ status })
+  });
+
+  getLeads();
+}
+
+async function deleteLead(id) {
+  await fetch(`http://localhost:5000/api/leads/${id}`, {
+    method: "DELETE"
+  });
+
+  getLeads();
+}
+
+async function getLeads() {
+  const res = await fetch("http://localhost:5000/api/leads");
+  const data = await res.json();
+
+  let html = "";
+
+  data.forEach(lead => {
+    html += `
+      <div class="card">
+        <h3>${lead.name}</h3>
+        <p>${lead.email}</p>
+        <p>${lead.source}</p>
+        <p>Status: ${lead.status}</p>
+
+        <button onclick="updateStatus('${lead._id}', 'Contacted')">Contacted</button>
+        <button onclick="updateStatus('${lead._id}', 'Converted')">Converted</button>
+        <button onclick="deleteLead('${lead._id}')">Delete</button>
+      </div>
+    `;
+  });
+
+  document.getElementById("leadList").innerHTML = html;
+}
+
+getLeads();
+</script>
+
+</body>
+</html>
